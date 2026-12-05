@@ -394,6 +394,7 @@
 /* SD/MMC OCR register bits */
 #define SDCARD_ACMD41_HCS       (1U << 30)
 #define SDCARD_REG_OCR_READY    (1U << 31)
+#define SDCARD_REG_OCR_CCS      (1U << 30)  /* clear: SDSC, byte addressed */
 #define SDCARD_REG_OCR_S18RA    (1U << 24)
 #define SDCARD_REG_OCR_XPC      (1U << 28)
 #define SDCARD_REG_OCR_2_9_3_0  (1U << 17)
