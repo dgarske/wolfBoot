@@ -11024,6 +11024,8 @@ wolfBoot supports the Infineon AURIX TC3xx family and includes a demo applicatio
 
 Both cores build with `ARCH=AURIX`. `TARGET` selects the core: `aurix_tc3xx` for the TriCore application cores and `aurix_tc3xx_hsm` for the HSM core. Example configurations are in `config/examples/aurix-tc375-*.config`.
 
+`aurix-tc375-ecc384.config` verifies ECDSA P-384 with SHA-384 on the TriCore. It sets `WOLFBOOT_SMALL_STACK=1`, because the P-384 verify path needs 5.8 KB of stack without it, more than the 4 KB per-CPU stack in `hal/aurix_tc3xx.ld`. With it the deepest path from `loader_main` is 1.4 KB, and wolfCrypt's large buffers take 11 KB of static RAM instead (GCC `-fcallgraph-info=su`, tricore-elf-gcc 13).
+
 On AURIX TC3xx devices, wolfBoot can also integrate with [wolfHSM](https://www.wolfssl.com/products/wolfhsm/) to offload cryptographic operations and key management to the HSM core.
 
 Currently, wolfBoot for TC3xx is distributed as part of the wolfHSM TC3xx platform release bundle, not as a standalone package. This bundle is under NDA and is not publicly available.
