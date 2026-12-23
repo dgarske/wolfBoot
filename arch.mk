@@ -658,6 +658,11 @@ ifeq ($(ARCH),ARM)
   ifeq ($(TARGET),imx95_m7)
     CORTEX_M7=1
   endif
+  ifeq ($(TARGET),mps3_an536)
+    CORTEX_R52=1
+    ARCH_FLASH_OFFSET=0x20000000
+    WOLFBOOT_ORIGIN=0x20000000
+  endif
   ifeq ($(TARGET),mcxe31b)
     CORTEX_M7=1
     ARCH_FLASH_OFFSET=0x00400000
@@ -1268,6 +1273,33 @@ ifeq ($(CORTEX_R5),1)
     ifeq ($(SPMATH),1)
       MATH_OBJS += $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/sp_c32.o
     endif
+  endif
+else ifeq ($(CORTEX_R52),1)
+  # ARMv8-R AArch32, built in Thumb state
+  CFLAGS+=-mcpu=cortex-r52 -mfloat-abi=soft -DCORTEX_R52
+  LDFLAGS+=-mcpu=cortex-r52 -mfloat-abi=soft
+  OBJS+=src/boot_armv8r.o src/boot_armv8r_start.o
+  ifeq ($(SPMATH),1)
+    ifeq ($(NO_ASM),1)
+      MATH_OBJS+=$(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/sp_c32.o
+    else
+      CFLAGS+=-DWOLFSSL_SP_ASM -DWOLFSSL_SP_ARM_CORTEX_M_ASM
+      MATH_OBJS+=$(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/sp_cortexm.o
+    endif
+  endif
+  ifeq ($(filter 1,$(NO_ASM) $(NO_ARM_ASM)),)
+    CFLAGS+=-DWOLFSSL_ARMASM -DWOLFSSL_ARMASM_NO_HW_CRYPTO \
+            -DWOLFSSL_ARMASM_NO_NEON -DWOLFSSL_ARMASM_THUMB2 -DWOLFSSL_ARM_ARCH=8
+    OBJS+=$(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-sha256-asm.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-sha256-asm_c.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-sha512-asm.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-sha512-asm_c.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-sha3-asm.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-sha3-asm_c.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-aes-asm.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-aes-asm_c.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-chacha-asm.o \
+          $(WOLFBOOT_LIB_WOLFSSL)/wolfcrypt/src/port/arm/thumb2-chacha-asm_c.o
   endif
 else ifeq ($(CORTEX_A5),1)
   FPU=-mfpu=vfp4-d16
